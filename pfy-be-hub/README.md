@@ -13,7 +13,7 @@ $env:JAVA_HOME = 'C:\Users\mochouhan\Software\OpenJDK17U-jdk_x64_windows_hotspot
 $env:Path = "$env:JAVA_HOME\bin;C:\Users\mochouhan\Software\apache-maven-3.10.2-bin\apache-maven-3.10.2\bin;$env:Path"
 
 mvn spring-boot:run                 # dev, http://localhost:8080
-mvn test                            # 14 tests
+mvn test                            # 29 tests
 mvn package; java -Xmx256m -jar target/pfy-be-hub-1.0.0.jar
 ```
 
@@ -73,7 +73,7 @@ List endpoints other than `/products` return `{items,total,page,limit}`.
 
 ### Order lifecycle
 `pending → confirmed → processing → shipped → delivered → refunded`, with `cancelled` possible before shipping.
-New orders start as `confirmed` (there is no payment gateway; see *Not included*). Cancelling restores stock exactly once.
+Razorpay orders start as `pending` (stock is held) and become `confirmed` when the payment signature is verified; an order unpaid after 30 minutes is cancelled and its stock released. With `app.payments.demo=true` (local only) the pretend card/PayPal methods confirm instantly. Cancelling restores stock exactly once.
 
 ## Rate limiting
 
@@ -114,7 +114,9 @@ What makes that possible:
 
 ## Not included (deliberately, to stay light)
 
-- **Payments**: orders are marked `confirmed` without charging anyone. The integration point is marked in `OrderService.create`.
-- **Image upload**: products store external image URLs (as the Angular form does). Use S3/Cloudinary signed uploads if you need files.
-- **Server-side cart**: the cart stays in the browser; prices and totals are recomputed on the server at checkout.
+- **Poster image upload**: products store external image URLs (as the Angular form does). Review photos are stored in the database; use S3/Supabase Storage if you need more.
+- **Refunds and automatic seller payouts**: refunds are done by hand in the Razorpay dashboard; seller payouts are tracked manually (Razorpay Route could split payments).
+- **Poster approval** before a poster goes live.
 - Refresh tokens.
+
+The cart lives in the browser; signed-in buyers' carts are also copied to the server only to send one reminder email. Prices and totals are always recomputed on the server at checkout.
