@@ -1,0 +1,118 @@
+<div class="page-enter min-h-screen bg-[#F8F7F4]">
+  <div class="container py-10">
+
+    <!-- Header -->
+    <div class="flex items-end justify-between mb-8">
+      <div>
+        <h1 class="font-display text-3xl font-extrabold text-[#0F0F0F]">Browse Posters</h1>
+        <p class="text-[#6B7280] mt-1">{{ total() }} posters available</p>
+      </div>
+      <button class="btn btn-secondary md:hidden" (click)="showFilters.update(v => !v)">Filters</button>
+    </div>
+
+    <!-- Search + Sort Bar -->
+    <div class="flex flex-col md:flex-row gap-3 mb-8">
+      <div class="flex-1 relative">
+        <svg class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input
+          type="text"
+          class="input pl-10"
+          placeholder="Search posters..."
+          [value]="search()"
+          (input)="onSearchChange($any($event.target).value)"
+          (blur)="closeSuggestions()"
+          autocomplete="off"
+          aria-label="Search posters"
+        >
+        @if (suggestions().length > 0) {
+          <ul class="absolute left-0 right-0 top-full mt-1 bg-white border border-[#E5E5E0] rounded-xl shadow-lg z-30 py-1 list-none m-0 p-1">
+            @for (s of suggestions(); track s.id) {
+              <li>
+                <button type="button" (mousedown)="pickSuggestion(s.id)" class="w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-50 text-left">
+                  <img [src]="s.image" alt="" class="w-9 h-9 rounded object-cover bg-gray-100">
+                  <span class="flex-1 min-w-0"><span class="block text-sm font-semibold truncate">{{ s.title }}</span><span class="block text-xs text-[#6B7280] capitalize">{{ s.category }}</span></span>
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+      <select class="input md:w-48" [value]="selectedSort()" (change)="onSortChange($any($event.target).value)">
+        @for (opt of sortOptions; track opt.value) {
+          <option [value]="opt.value">{{ opt.label }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="flex gap-8">
+      <!-- Filters Sidebar -->
+      <aside [class]="'w-56 flex-shrink-0 ' + (showFilters() ? 'block' : 'hidden md:block')">
+        <div class="card p-5 sticky top-24">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-semibold text-sm text-[#0F0F0F]">Filters</h3>
+            @if (hasFilters) {
+              <button (click)="clearFilters()" class="text-xs text-[#E84040] hover:underline">Clear</button>
+            }
+          </div>
+
+          <div class="mb-5">
+            <p class="text-xs font-semibold text-[#6B7280] uppercase tracking-wider mb-3">Price (₹)</p>
+            <form (submit)="$event.preventDefault(); applyPrice()" class="flex items-center gap-2">
+              <input type="number" min="0" class="input" style="padding: 6px 10px" placeholder="Min" aria-label="Minimum price" [value]="priceMin()" (input)="priceMin.set($any($event.target).value)">
+              <span class="text-[#6B7280]">–</span>
+              <input type="number" min="0" class="input" style="padding: 6px 10px" placeholder="Max" aria-label="Maximum price" [value]="priceMax()" (input)="priceMax.set($any($event.target).value)">
+            </form>
+            <button type="button" class="btn btn-secondary btn-sm w-full mt-2" (click)="applyPrice()">Apply</button>
+          </div>
+
+          <div>
+            <p class="text-xs font-semibold text-[#6B7280] uppercase tracking-wider mb-3">Category</p>
+            <div class="space-y-1">
+              <button
+                (click)="onCategoryChange('')"
+                [class]="'w-full text-left px-3 py-2 rounded-lg text-sm transition-colors capitalize ' + (!selectedCategory() ? 'bg-[#E84040] text-white font-semibold' : 'hover:bg-gray-100 text-[#0F0F0F]')"
+              >All</button>
+              @for (cat of categories; track cat) {
+                <button
+                  (click)="onCategoryChange(cat)"
+                  [class]="'w-full text-left px-3 py-2 rounded-lg text-sm transition-colors capitalize ' + (selectedCategory() === cat ? 'bg-[#E84040] text-white font-semibold' : 'hover:bg-gray-100 text-[#0F0F0F]')"
+                >{{ cat }}</button>
+              }
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Products Grid -->
+      <div class="flex-1">
+        @if (loading()) {
+          <div class="products-grid">
+            @for (i of [1,2,3,4,5,6]; track i) {
+              <div class="card"><div class="skeleton w-full h-64"></div><div class="p-4 space-y-2"><div class="skeleton h-4 w-3/4"></div><div class="skeleton h-4 w-1/2"></div></div></div>
+            }
+          </div>
+        } @else if (products().length === 0) {
+          <div class="text-center py-24">
+            <p class="text-5xl mb-4">🎨</p>
+            <h3 class="font-display font-bold text-xl mb-2">No posters found</h3>
+            <p class="text-[#6B7280] mb-6">Try adjusting your search or filters</p>
+            <button (click)="clearFilters()" class="btn btn-primary">Clear Filters</button>
+          </div>
+        } @else {
+          <div class="products-grid">
+            @for (product of products(); track product.id) {
+              <app-product-card [product]="product" />
+            }
+          </div>
+          @if (products().length < total()) {
+            <div class="text-center mt-10">
+              <button (click)="loadMore()" [disabled]="loadingMore()" class="btn btn-secondary btn-lg">
+                {{ loadingMore() ? 'Loading...' : 'Load more (' + (total() - products().length) + ' left)' }}
+              </button>
+            </div>
+          }
+        }
+      </div>
+    </div>
+  </div>
+</div>

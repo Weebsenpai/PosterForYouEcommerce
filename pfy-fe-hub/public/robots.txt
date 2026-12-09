@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /seller
+Disallow: /buyer
+Disallow: /checkout
+
+# Replace with your real domain once deployed. The backend also serves a live sitemap at /api/sitemap.xml.
+Sitemap: https://YOUR-DOMAIN/sitemap.xml

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>PosterForYou — Buy & Sell Unique Posters</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Discover and buy unique posters from independent artists. PosterForYou is the marketplace for art lovers.">
+  <meta name="theme-color" content="#F8F7F4">
+  <!-- set the colour theme before the page paints, so a dark-mode visitor never sees a white flash -->
+  <script>
+    try {
+      var t = localStorage.getItem('pfy_theme');
+      if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
+    } catch (e) {}
+  </script>
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+</head>
+<body class="bg-[#F8F7F4]">
+  <app-root></app-root>
+</body>
+</html>

@@ -1,0 +1,393 @@
+<div class="page-enter min-h-screen bg-[#F8F7F4] py-10">
+  <div class="container">
+    <!-- Header -->
+    <div class="mb-8">
+      <div class="flex items-center gap-3 mb-1">
+        <span class="badge badge-red">Admin</span>
+        <h1 class="font-display text-3xl font-extrabold text-[#0F0F0F]">Admin Dashboard</h1>
+      </div>
+      <p class="text-[#6B7280]">Platform overview and management</p>
+    </div>
+
+    <!-- Stats -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-5 mb-8">
+      @for (stat of [
+        {label:'Total Products', value: products().length, icon:'🖼️', color:'text-blue-600'},
+        {label:'Total Orders', value: orders().length, icon:'📦', color:'text-purple-600'},
+        {label:'Revenue', value: '₹' + totalRevenue.toFixed(0), icon:'💰', color:'text-green-600'},
+        {label:'Active Listings', value: products().filter(p=>p.isActive).length, icon:'✅', color:'text-orange-600'}
+      ]; track stat.label) {
+        <div class="stat-card">
+          <div class="flex items-center gap-2 mb-3">
+            <span class="text-2xl">{{ stat.icon }}</span>
+          </div>
+          <p class="font-display text-2xl font-extrabold" [class]="stat.color">{{ stat.value }}</p>
+          <p class="text-xs text-[#6B7280] mt-1">{{ stat.label }}</p>
+        </div>
+      }
+    </div>
+
+    <div class="flex gap-2 mb-4">
+      <button class="btn btn-secondary btn-sm" (click)="exportCsv('users')">Export users (CSV)</button>
+      <button class="btn btn-secondary btn-sm" (click)="exportCsv('orders')">Export orders (CSV)</button>
+    </div>
+
+    <!-- Tabs -->
+    <div class="flex gap-1 mb-6 bg-white rounded-xl p-1 border border-[#E5E5E0] w-fit max-w-full overflow-x-auto">
+      @for (tab of tabs; track tab) {
+        <button
+          (click)="selectTab(tab)"
+          [class]="'px-5 py-2 rounded-lg text-sm font-medium transition-colors capitalize ' + (activeTab() === tab ? 'bg-[#0F0F0F] text-white' : 'text-[#6B7280] hover:text-[#0F0F0F]')"
+        >{{ tab }}</button>
+      }
+    </div>
+
+    <!-- Overview Tab -->
+    @if (activeTab() === 'overview') {
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="card p-6">
+          <h3 class="font-semibold mb-4">Recent Orders</h3>
+          @for (order of orders().slice(0, 5); track order.id) {
+            <div class="flex items-center justify-between py-3 border-b border-[#E5E5E0] last:border-0">
+              <div>
+                <p class="text-sm font-semibold">{{ order.buyerName }}</p>
+                <p class="text-xs text-[#6B7280]">₹{{ order.total.toFixed(2) }}</p>
+              </div>
+              <span [class]="badgeClass(order.status) + ' capitalize text-xs'">{{ order.status }}</span>
+            </div>
+          }
+        </div>
+        <div class="card p-6">
+          <h3 class="font-semibold mb-4">Top Products</h3>
+          @for (product of products().slice(0, 5); track product.id) {
+            <div class="flex items-center gap-3 py-3 border-b border-[#E5E5E0] last:border-0">
+              <img [src]="product.images[0]" class="w-10 h-10 rounded-lg object-cover">
+              <div class="flex-1 min-w-0">
+                <p class="text-sm font-semibold truncate">{{ product.title }}</p>
+                <p class="text-xs text-[#6B7280]">₹{{ product.price }} · {{ product.reviewCount }} reviews</p>
+              </div>
+              <span class="text-sm font-bold text-green-600">{{ product.rating }}★</span>
+            </div>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- Coupons / Traffic / Activity (each loads its own data when first opened) -->
+    @if (activeTab() === 'coupons') { <app-admin-coupons /> }
+    @if (activeTab() === 'traffic') { <app-admin-traffic /> }
+    @if (activeTab() === 'payouts') { <app-admin-payouts /> }
+    @if (activeTab() === 'reports') { <app-admin-reports /> }
+    @if (activeTab() === 'activity') { <app-admin-activity /> }
+
+    <!-- Users Tab -->
+    @if (activeTab() === 'users') {
+      <div class="card overflow-hidden">
+        <div class="p-5 border-b border-[#E5E5E0] flex flex-wrap gap-3 items-center justify-between">
+          <h2 class="font-semibold">Users ({{ usersTotal() }})</h2>
+          <div class="flex flex-wrap gap-2">
+            <input class="input" style="width: 230px" placeholder="Search name or email" [value]="userSearch()"
+                   (input)="onUserSearch($any($event.target).value)">
+            <select class="input" style="width: auto" [value]="roleFilter()" (change)="onRoleFilter($any($event.target).value)">
+              <option value="">All roles</option>
+              <option value="buyer">Buyers</option>
+              <option value="seller">Sellers</option>
+              <option value="admin">Admins</option>
+            </select>
+            <select class="input" style="width: auto" [value]="statusFilter()" (change)="onStatusFilter($any($event.target).value)">
+              <option value="">All statuses</option>
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+              <option value="blocked">Blocked</option>
+            </select>
+          </div>
+        </div>
+
+        @if (usersLoading() && users().length === 0) {
+          <p class="text-center py-16 text-[#6B7280]">Loading users...</p>
+        } @else if (users().length === 0) {
+          <p class="text-center py-16 text-[#6B7280]">No users match these filters</p>
+        } @else {
+          <div class="overflow-x-auto" [class.opacity-60]="usersLoading()">
+            <table class="table">
+              <thead>
+                <tr><th>User</th><th>Role</th><th>Status</th><th>Orders placed</th><th>Selling</th><th>Last login</th><th>Joined</th><th></th></tr>
+              </thead>
+              <tbody>
+                @for (u of users(); track u.id) {
+                  <tr>
+                    <td>
+                      <p class="font-semibold text-sm">{{ u.name }}</p>
+                      <p class="text-xs text-[#6B7280]">{{ u.email }}</p>
+                    </td>
+                    <td><span [class]="roleClass(u.role) + ' capitalize'">{{ u.role }}</span></td>
+                    <td><span [class]="userStatusClass(u.status) + ' capitalize'">{{ u.status }}</span></td>
+                    <td class="text-sm">
+                      @if (u.role === 'buyer') {
+                        {{ u.ordersPlaced }} · ₹{{ u.totalSpent.toFixed(2) }}
+                      } @else { <span class="text-[#9CA3AF]">-</span> }
+                    </td>
+                    <td class="text-sm">
+                      @if (u.role !== 'buyer') {
+                        {{ u.productsListed }} posters · {{ u.unitsSold }} sold · ₹{{ u.salesRevenue.toFixed(2) }}
+                      } @else { <span class="text-[#9CA3AF]">-</span> }
+                    </td>
+                    <td class="text-xs text-[#6B7280]">{{ u.lastLoginAt ? (u.lastLoginAt | date:'medium') : 'Never' }}</td>
+                    <td class="text-xs text-[#6B7280]">{{ u.createdAt | date:'mediumDate' }}</td>
+                    <td><button (click)="openUser(u)" class="btn btn-secondary btn-sm">View</button></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          @if (usersLastPage() > 1) {
+            <div class="p-4 border-t border-[#E5E5E0] flex items-center justify-between">
+              <span class="text-xs text-[#6B7280]">Page {{ usersPage() }} of {{ usersLastPage() }}</span>
+              <div class="flex gap-2">
+                <button class="btn btn-secondary btn-sm" [disabled]="usersPage() <= 1 || usersLoading()" (click)="goToPage(usersPage() - 1)">Previous</button>
+                <button class="btn btn-secondary btn-sm" [disabled]="usersPage() >= usersLastPage() || usersLoading()" (click)="goToPage(usersPage() + 1)">Next</button>
+              </div>
+            </div>
+          }
+        }
+      </div>
+    }
+
+    <!-- User detail panel -->
+    @if (selectedUserId()) {
+      <div class="fixed inset-0 bg-black/40 z-[60]" (click)="closeUser()"></div>
+      <aside class="fixed right-0 top-0 bottom-0 w-full max-w-2xl bg-[#F8F7F4] z-[61] overflow-y-auto shadow-2xl" role="dialog" aria-label="User details">
+        @if (detailLoading() || !detail()) {
+          <p class="text-center py-24 text-[#6B7280]">Loading...</p>
+        } @else {
+          @let d = detail()!;
+          <div class="sticky top-0 bg-white border-b border-[#E5E5E0] px-6 py-4 flex items-start justify-between gap-4 z-10">
+            <div class="min-w-0">
+              <h2 class="font-display text-xl font-extrabold truncate">{{ d.user.name }}</h2>
+              <p class="text-sm text-[#6B7280] truncate">{{ d.user.email }}{{ d.user.phone ? ' · ' + d.user.phone : '' }}</p>
+              <div class="flex gap-2 mt-2">
+                <span [class]="roleClass(d.user.role) + ' capitalize'">{{ d.user.role }}</span>
+                <span [class]="userStatusClass(d.user.status) + ' capitalize'">{{ d.user.status }}</span>
+              </div>
+            </div>
+            <button (click)="closeUser()" class="btn btn-ghost btn-sm" aria-label="Close">✕</button>
+          </div>
+
+          <div class="p-6 space-y-6">
+            <!-- Account status -->
+            <section class="card p-5">
+              <h3 class="font-semibold mb-1">Account status</h3>
+              <p class="text-xs text-[#6B7280] mb-4">
+                <b>Inactive</b>: cannot log in or sell. <b>Blocked</b>: same, with a reason on record. For sellers, posters are hidden from the shop while the account is not active. Signed-in sessions end immediately.
+              </p>
+              @if (isSelf()) {
+                <p class="text-sm text-[#6B7280]">This is your own account, so its status cannot be changed here.</p>
+              } @else {
+                <div class="flex flex-wrap gap-3 items-start">
+                  <select class="input" style="width: auto" [value]="statusDraft()" (change)="statusDraft.set($any($event.target).value)">
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
+                    <option value="blocked">Blocked</option>
+                  </select>
+                  @if (statusDraft() !== 'active') {
+                    <input class="input flex-1" style="min-width: 220px" maxlength="300"
+                           [placeholder]="statusDraft() === 'blocked' ? 'Reason (required)' : 'Reason (optional)'"
+                           [value]="reasonDraft()" (input)="reasonDraft.set($any($event.target).value)">
+                  }
+                  <button class="btn btn-primary" [disabled]="!statusChanged() || savingStatus()" (click)="saveStatus()">
+                    {{ savingStatus() ? 'Saving...' : 'Save' }}
+                  </button>
+                </div>
+                @if (d.user.statusReason) {
+                  <p class="text-xs text-[#6B7280] mt-3">Current reason: "{{ d.user.statusReason }}"@if (d.user.statusChangedAt) { · {{ d.user.statusChangedAt | date:'medium' }} }</p>
+                }
+              }
+              <p class="text-xs text-[#6B7280] mt-3">Joined {{ d.user.createdAt | date:'mediumDate' }} · Last login {{ d.user.lastLoginAt ? (d.user.lastLoginAt | date:'medium') : 'never' }}</p>
+            </section>
+
+            <!-- Summary numbers -->
+            <section class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              @if (d.user.role === 'buyer') {
+                <div class="stat-card"><p class="font-display text-xl font-extrabold">{{ d.user.ordersPlaced }}</p><p class="text-xs text-[#6B7280]">Orders placed</p></div>
+                <div class="stat-card"><p class="font-display text-xl font-extrabold">₹{{ d.user.totalSpent.toFixed(2) }}</p><p class="text-xs text-[#6B7280]">Total spent</p></div>
+              } @else {
+                <div class="stat-card"><p class="font-display text-xl font-extrabold">{{ d.user.productsListed }}</p><p class="text-xs text-[#6B7280]">Posters listed</p></div>
+                <div class="stat-card"><p class="font-display text-xl font-extrabold">{{ d.user.unitsSold }}</p><p class="text-xs text-[#6B7280]">Units sold</p></div>
+                <div class="stat-card"><p class="font-display text-xl font-extrabold">₹{{ d.user.salesRevenue.toFixed(2) }}</p><p class="text-xs text-[#6B7280]">Sales revenue</p></div>
+              }
+            </section>
+
+            <!-- Buyer: orders they placed -->
+            @if (d.user.role === 'buyer') {
+              <section class="card overflow-hidden">
+                <div class="p-4 border-b border-[#E5E5E0]">
+                  <h3 class="font-semibold">Orders placed ({{ d.ordersPlaced.total }})</h3>
+                  @if (d.ordersPlaced.total > d.ordersPlaced.items.length) {
+                    <p class="text-xs text-[#6B7280]">Showing the latest {{ d.ordersPlaced.items.length }}</p>
+                  }
+                </div>
+                @if (d.ordersPlaced.items.length === 0) {
+                  <p class="text-center py-8 text-sm text-[#6B7280]">This user has not placed any orders</p>
+                }
+                @for (o of d.ordersPlaced.items; track o.id) {
+                  <div class="p-4 border-b border-[#E5E5E0] last:border-0">
+                    <div class="flex items-center justify-between gap-3">
+                      <div>
+                        <p class="font-mono text-xs">Order #{{ o.id }}</p>
+                        <p class="text-xs text-[#6B7280]">{{ o.createdAt | date:'medium' }}</p>
+                      </div>
+                      <div class="flex items-center gap-3">
+                        <span class="font-bold text-sm">₹{{ o.total.toFixed(2) }}</span>
+                        <span [class]="badgeClass(o.status) + ' capitalize'">{{ o.status }}</span>
+                      </div>
+                    </div>
+                    <ul class="mt-3 space-y-2 list-none p-0">
+                      @for (item of o.items; track item.id) {
+                        <li class="flex items-center gap-3">
+                          <img [src]="item.product.images[0]" class="w-9 h-9 rounded object-cover" alt="">
+                          <span class="text-sm flex-1 min-w-0 truncate">{{ item.product.title }}</span>
+                          <span class="text-xs text-[#6B7280]">{{ item.size }} × {{ item.quantity }}</span>
+                        </li>
+                      }
+                    </ul>
+                  </div>
+                }
+              </section>
+            } @else {
+              <!-- Seller: what they sell -->
+              <section class="card overflow-hidden">
+                <div class="p-4 border-b border-[#E5E5E0]">
+                  <h3 class="font-semibold">Posters listed ({{ d.products.total }})</h3>
+                  @if (d.products.total > d.products.items.length) {
+                    <p class="text-xs text-[#6B7280]">Showing the latest {{ d.products.items.length }}</p>
+                  }
+                </div>
+                @if (d.products.items.length === 0) {
+                  <p class="text-center py-8 text-sm text-[#6B7280]">No posters listed</p>
+                } @else {
+                  <div class="overflow-x-auto">
+                    <table class="table">
+                      <thead><tr><th>Poster</th><th>Category</th><th>Price</th><th>Stock</th><th>Listing</th></tr></thead>
+                      <tbody>
+                        @for (p of d.products.items; track p.id) {
+                          <tr>
+                            <td><div class="flex items-center gap-3"><img [src]="p.images[0]" class="w-9 h-9 rounded object-cover" alt=""><span class="text-sm font-semibold">{{ p.title }}</span></div></td>
+                            <td class="capitalize text-sm text-[#6B7280]">{{ p.category }}</td>
+                            <td class="text-sm font-semibold">₹{{ p.price.toFixed(2) }}</td>
+                            <td class="text-sm">{{ p.stock }}</td>
+                            <td><span [class]="p.isActive ? 'badge badge-green' : 'badge badge-gray'">{{ p.isActive ? 'Active' : 'Inactive' }}</span></td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                }
+              </section>
+
+              <section class="card overflow-hidden">
+                <div class="p-4 border-b border-[#E5E5E0]">
+                  <h3 class="font-semibold">Orders for their posters ({{ d.sales.total }})</h3>
+                  @if (d.sales.total > d.sales.items.length) {
+                    <p class="text-xs text-[#6B7280]">Showing the latest {{ d.sales.items.length }}</p>
+                  }
+                </div>
+                @if (d.sales.items.length === 0) {
+                  <p class="text-center py-8 text-sm text-[#6B7280]">Nothing sold yet</p>
+                }
+                @for (o of d.sales.items; track o.id) {
+                  <div class="p-4 border-b border-[#E5E5E0] last:border-0">
+                    <div class="flex items-center justify-between gap-3">
+                      <div>
+                        <p class="text-sm font-semibold">{{ o.buyerName }}</p>
+                        <p class="text-xs text-[#6B7280]"><span class="font-mono">#{{ o.id }}</span> · {{ o.createdAt | date:'medium' }}</p>
+                      </div>
+                      <span [class]="badgeClass(o.status) + ' capitalize'">{{ o.status }}</span>
+                    </div>
+                    <ul class="mt-3 space-y-2 list-none p-0">
+                      @for (item of o.items; track item.id) {
+                        <li class="flex items-center gap-3">
+                          <img [src]="item.product.images[0]" class="w-9 h-9 rounded object-cover" alt="">
+                          <span class="text-sm flex-1 min-w-0 truncate">{{ item.product.title }}</span>
+                          <span class="text-xs text-[#6B7280]">{{ item.size }} × {{ item.quantity }}</span>
+                          <span class="text-sm font-semibold">₹{{ (item.product.price * item.quantity).toFixed(2) }}</span>
+                        </li>
+                      }
+                    </ul>
+                  </div>
+                }
+              </section>
+            }
+          </div>
+        }
+      </aside>
+    }
+
+    <!-- Products Tab -->
+    @if (activeTab() === 'products') {
+      <div class="card overflow-hidden">
+        <div class="p-5 border-b border-[#E5E5E0] flex justify-between items-center">
+          <h2 class="font-semibold">All Products ({{ products().length }})</h2>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="table">
+            <thead>
+              <tr><th>Product</th><th>Seller</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+              @for (p of products(); track p.id) {
+                <tr>
+                  <td><div class="flex items-center gap-3"><img [src]="p.images[0]" class="w-10 h-10 rounded-lg object-cover"><span class="font-semibold text-sm">{{ p.title }}</span></div></td>
+                  <td class="text-sm text-[#6B7280]">{{ p.sellerName }}</td>
+                  <td class="capitalize text-sm text-[#6B7280]">{{ p.category }}</td>
+                  <td class="font-semibold text-sm">₹{{ p.price.toFixed(2) }}</td>
+                  <td class="text-sm">{{ p.stock }}</td>
+                  <td><span [class]="p.isActive ? 'badge badge-green' : 'badge badge-gray'">{{ p.isActive ? 'Active' : 'Inactive' }}</span></td>
+                  <td><button (click)="deleteProduct(p.id)" class="btn btn-ghost btn-sm text-xs text-red-500">Delete</button></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
+
+    <!-- Orders Tab -->
+    @if (activeTab() === 'orders') {
+      <div class="card overflow-hidden">
+        <div class="p-5 border-b border-[#E5E5E0]">
+          <h2 class="font-semibold">All Orders ({{ orders().length }})</h2>
+        </div>
+        @if (orders().length === 0) {
+          <p class="text-center py-16 text-[#6B7280]">No orders yet</p>
+        } @else {
+          <div class="overflow-x-auto">
+            <table class="table">
+              <thead>
+                <tr><th>Order ID</th><th>Buyer</th><th>Items</th><th>Total</th><th>Status</th><th>Update Status</th><th>Date</th></tr>
+              </thead>
+              <tbody>
+                @for (order of orders(); track order.id) {
+                  <tr>
+                    <td class="font-mono text-xs">{{ order.id }}</td>
+                    <td class="text-sm font-medium">{{ order.buyerName }}</td>
+                    <td class="text-sm">{{ order.items.length }}</td>
+                    <td class="font-bold text-sm">₹{{ order.total.toFixed(2) }}</td>
+                    <td><span [class]="badgeClass(order.status) + ' capitalize'">{{ order.status }}</span></td>
+                    <td>
+                      <select class="text-xs border border-[#E5E5E0] rounded-lg px-2 py-1" [value]="order.status" (change)="updateOrderStatus(order, $any($event.target))">
+                        @for (s of ['pending','confirmed','processing','shipped','delivered','cancelled']; track s) {
+                          <option [value]="s" class="capitalize">{{ s }}</option>
+                        }
+                      </select>
+                    </td>
+                    <td class="text-xs text-[#6B7280]">{{ order.createdAt | date:'mediumDate' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>

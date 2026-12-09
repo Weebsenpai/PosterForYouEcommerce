@@ -1,0 +1,257 @@
+<div class="page-enter min-h-screen bg-[#F8F7F4]">
+  <div class="container py-10">
+    <!-- Breadcrumb -->
+    <nav class="flex items-center gap-2 text-sm text-[#6B7280] mb-8">
+      <a routerLink="/" class="hover:text-[#0F0F0F] transition-colors no-underline">Home</a>
+      <span>/</span>
+      <a routerLink="/products" class="hover:text-[#0F0F0F] transition-colors no-underline">Posters</a>
+      @if (product()) {
+        <span>/</span>
+        <span class="text-[#0F0F0F]">{{ product()!.title }}</span>
+      }
+    </nav>
+
+    @if (loading()) {
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+        <div class="skeleton aspect-[3/4] rounded-2xl"></div>
+        <div class="space-y-4">
+          <div class="skeleton h-8 w-3/4"></div>
+          <div class="skeleton h-4 w-1/2"></div>
+          <div class="skeleton h-24 w-full"></div>
+        </div>
+      </div>
+    } @else if (product()) {
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+
+        <!-- Image -->
+        <div class="detail-img">
+          <div class="rounded-2xl overflow-hidden shadow-xl aspect-[3/4]">
+            <img [src]="product()!.images[0]" [alt]="product()!.title" class="w-full h-full object-cover">
+          </div>
+        </div>
+
+        <!-- Info -->
+        <div class="detail-info">
+          <span class="badge badge-gray capitalize mb-4 inline-block">{{ product()!.category }}</span>
+          <h1 class="font-display text-4xl font-extrabold text-[#0F0F0F] mb-3">{{ product()!.title }}</h1>
+
+          <!-- Rating -->
+          <div class="flex items-center gap-2 mb-4">
+            <div class="flex">
+              @for (filled of starsArray; track $index) {
+                <svg width="16" height="16" viewBox="0 0 24 24" [attr.fill]="filled ? '#E84040' : '#E5E5E0'">
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                </svg>
+              }
+            </div>
+            <span class="text-sm font-semibold">{{ product()!.rating }}</span>
+            <span class="text-sm text-[#6B7280]">({{ product()!.reviewCount }} reviews)</span>
+          </div>
+
+          <div class="text-3xl font-extrabold text-[#0F0F0F] mb-6">₹{{ product()!.price.toFixed(2) }}</div>
+
+          <p class="text-[#6B7280] leading-relaxed mb-8">{{ product()!.description }}</p>
+
+          <!-- Size Selector -->
+          <div class="mb-6">
+            <p class="text-sm font-semibold text-[#0F0F0F] mb-3">Select Size</p>
+            <div class="flex gap-2 flex-wrap">
+              @for (size of product()!.sizes; track size) {
+                <button
+                  (click)="selectedSize.set(size)"
+                  [class]="'px-4 py-2 rounded-lg border text-sm font-medium transition-colors ' + (selectedSize() === size ? 'border-[#E84040] bg-[#FFF1F1] text-[#E84040]' : 'border-[#E5E5E0] text-[#0F0F0F] hover:border-[#0F0F0F]')"
+                >{{ size }}</button>
+              }
+            </div>
+          </div>
+
+          <!-- Quantity -->
+          <div class="mb-8">
+            <p class="text-sm font-semibold text-[#0F0F0F] mb-3">Quantity</p>
+            <div class="flex items-center gap-3">
+              <button (click)="quantity.update(v => Math.max(1, v - 1))" class="w-10 h-10 rounded-lg border border-[#E5E5E0] flex items-center justify-center hover:border-[#0F0F0F] transition-colors font-bold">-</button>
+              <span class="w-12 text-center font-semibold">{{ quantity() }}</span>
+              <button (click)="quantity.update(v => v + 1)" class="w-10 h-10 rounded-lg border border-[#E5E5E0] flex items-center justify-center hover:border-[#0F0F0F] transition-colors font-bold">+</button>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          @if (product()!.stock <= 0) {
+            <div class="rounded-xl bg-gray-50 border border-[#E5E5E0] p-4">
+              <p class="font-semibold text-[#0F0F0F]">Sold out</p>
+              <p class="text-sm text-[#6B7280] mt-1">This poster is not available right now. We can email you when it is back.</p>
+              @if (auth.isAdmin() || auth.isSeller()) {
+                <p class="text-xs text-[#6B7280] mt-3">Alerts are for buyers.</p>
+              } @else {
+                <button type="button" class="btn btn-lg w-full mt-3" [class.btn-primary]="!alertOn()" [class.btn-secondary]="alertOn()" [disabled]="alertBusy()" (click)="toggleAlert()">
+                  {{ alertOn() ? 'You will be emailed. Tap to cancel' : 'Notify me when it is back' }}
+                </button>
+              }
+            </div>
+          } @else {
+            <div class="flex gap-3">
+              <button
+                (click)="addToCart()"
+                [disabled]="adding() || !selectedSize()"
+                class="btn btn-primary btn-lg flex-1"
+              >
+                {{ adding() ? '✓ Added to Cart!' : 'Add to Cart' }}
+              </button>
+            </div>
+          }
+
+          @if (!auth.isAuthenticated()) {
+            <p class="text-sm text-[#6B7280] mt-3 text-center">
+              <a routerLink="/auth/login" class="text-[#E84040] hover:underline">Sign in</a> to purchase
+            </p>
+          }
+
+          <!-- Tags -->
+          <div class="mt-8 pt-6 border-t border-[#E5E5E0]">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-sm text-[#6B7280]">Tags:</span>
+              @for (tag of product()!.tags; track tag) {
+                <span class="text-xs px-2.5 py-1 bg-gray-100 rounded-full text-[#6B7280] capitalize">#{{ tag }}</span>
+              }
+            </div>
+          </div>
+
+          <!-- Seller info -->
+          <a [routerLink]="['/artists', product()!.sellerId]" class="mt-6 p-4 rounded-xl bg-gray-50 flex items-center gap-3 no-underline hover:bg-gray-100 transition-colors">
+            <div class="avatar w-10 h-10 text-sm">{{ product()!.sellerName[0] }}</div>
+            <div class="flex-1">
+              <p class="text-sm font-semibold text-[#0F0F0F]">{{ product()!.sellerName }}</p>
+              <p class="text-xs text-[#6B7280]">Independent Artist · see all their posters →</p>
+            </div>
+          </a>
+
+          <!-- Report -->
+          @if (auth.isAuthenticated()) {
+            <div class="mt-4">
+              @if (!reportOpen()) {
+                <button type="button" class="text-xs text-[#6B7280] underline" (click)="reportOpen.set(true)">Report this poster</button>
+              } @else {
+                <form (submit)="$event.preventDefault(); submitReport()" class="p-4 rounded-xl border border-[#E5E5E0] space-y-3">
+                  <label class="input-label" for="rep-reason">What is wrong?</label>
+                  <select id="rep-reason" class="input" [value]="reportReason()" (change)="reportReason.set($any($event.target).value)">
+                    <option value="copyright">It uses someone else's artwork</option>
+                    <option value="offensive">Offensive or unlawful</option>
+                    <option value="misleading">Misleading description or images</option>
+                    <option value="spam">Spam</option>
+                    <option value="other">Something else</option>
+                  </select>
+                  <textarea class="input" rows="2" maxlength="300" placeholder="Details (optional)" aria-label="Details" [value]="reportDetails()" (input)="reportDetails.set($any($event.target).value)"></textarea>
+                  <div class="flex gap-2">
+                    <button class="btn btn-primary btn-sm" [disabled]="reporting()">{{ reporting() ? 'Sending...' : 'Send report' }}</button>
+                    <button type="button" class="btn btn-ghost btn-sm" (click)="reportOpen.set(false)">Cancel</button>
+                  </div>
+                </form>
+              }
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Reviews -->
+      <section class="mt-16 max-w-3xl" aria-labelledby="reviews-h">
+        <h2 id="reviews-h" class="font-display text-2xl font-extrabold mb-5">Reviews <span class="text-base font-semibold text-[#6B7280]">({{ reviewTotal() }})</span></h2>
+
+        @if (auth.isBuyer()) {
+          <form (submit)="$event.preventDefault(); postReview()" class="p-5 rounded-2xl border border-[#E5E5E0] bg-white mb-8 space-y-3">
+            <p class="text-sm font-semibold">Bought this poster? Tell others how it turned out.</p>
+            <div class="flex items-center gap-1" role="radiogroup" aria-label="Your rating">
+              @for (n of [1,2,3,4,5]; track n) {
+                <button type="button" role="radio" [attr.aria-checked]="newRating() === n" [attr.aria-label]="n + ' star' + (n > 1 ? 's' : '')" class="p-0.5" (click)="newRating.set(n)">
+                  <svg width="26" height="26" viewBox="0 0 24 24" [attr.fill]="n <= newRating() ? '#E84040' : '#E5E5E0'"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                </button>
+              }
+            </div>
+            <textarea class="input" rows="3" maxlength="2000" placeholder="Print quality, colours, how it looks on your wall..." aria-label="Your review" [value]="newComment()" (input)="newComment.set($any($event.target).value)"></textarea>
+            <div class="flex flex-wrap items-center gap-3">
+              @for (ph of newPhotos(); track ph.preview; let i = $index) {
+                <div class="relative">
+                  <img [src]="ph.preview" alt="Selected photo" class="w-16 h-16 object-cover rounded-lg border border-[#E5E5E0]">
+                  <button type="button" class="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-[#0F0F0F] text-white text-xs leading-none" aria-label="Remove photo" (click)="removePhoto(i)">×</button>
+                </div>
+              }
+              @if (newPhotos().length < maxPhotos) {
+                <label class="btn btn-secondary btn-sm cursor-pointer">
+                  Add photos
+                  <input type="file" accept="image/*" multiple class="sr-only" (change)="pickPhotos($event)">
+                </label>
+              }
+              <span class="text-xs text-[#6B7280]">Up to {{ maxPhotos }} photos. Only delivered orders can be reviewed.</span>
+            </div>
+            <button class="btn btn-primary btn-sm" [disabled]="postingReview()">{{ postingReview() ? 'Posting...' : 'Post review' }}</button>
+          </form>
+        }
+
+        @if (reviews().length === 0) {
+          <p class="text-sm text-[#6B7280]">No reviews yet.</p>
+        }
+        <div class="space-y-6">
+          @for (r of reviews(); track r.id) {
+            <article class="pb-6 border-b border-[#E5E5E0]">
+              <div class="flex items-center gap-2 flex-wrap">
+                <div class="flex" [attr.aria-label]="r.rating + ' out of 5 stars'">
+                  @for (n of [1,2,3,4,5]; track n) {
+                    <svg width="14" height="14" viewBox="0 0 24 24" [attr.fill]="n <= r.rating ? '#E84040' : '#E5E5E0'"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  }
+                </div>
+                <span class="text-sm font-semibold">{{ r.userName }}</span>
+                @if (r.verified) {
+                  <span class="badge badge-green">Verified purchase</span>
+                }
+                <span class="text-xs text-[#6B7280]">{{ r.createdAt | date: 'mediumDate' }}</span>
+                @if (canDelete(r)) {
+                  <button type="button" class="ml-auto text-xs text-[#6B7280] underline" (click)="deleteReview(r)">Delete</button>
+                }
+              </div>
+              <p class="text-sm text-[#0F0F0F] leading-relaxed mt-2 whitespace-pre-line">{{ r.comment }}</p>
+              @if (r.photos.length > 0) {
+                <div class="flex gap-2 mt-3 flex-wrap">
+                  @for (id of r.photos; track id) {
+                    <button type="button" class="block rounded-lg overflow-hidden border border-[#E5E5E0]" aria-label="View photo larger" (click)="lightbox.set(photoUrl(id))">
+                      <img [src]="photoUrl(id)" alt="Photo from {{ r.userName }}" class="w-20 h-20 object-cover" loading="lazy">
+                    </button>
+                  }
+                </div>
+              }
+            </article>
+          }
+        </div>
+      </section>
+
+      <!-- More to explore -->
+      @if (related().length > 0) {
+        <section class="mt-16">
+          <h2 class="font-display text-2xl font-extrabold mb-5">You may also <em class="font-accent">like</em></h2>
+          <div class="products-grid">
+            @for (r of related(); track r.id) { <app-product-card [product]="r" [showQuickAdd]="false" /> }
+          </div>
+        </section>
+      }
+      @if (recent().length > 0) {
+        <section class="mt-14">
+          <h2 class="font-display text-xl font-extrabold mb-4">Recently viewed</h2>
+          <div class="flex gap-4 overflow-x-auto pb-2">
+            @for (r of recent(); track r.id) {
+              <a [routerLink]="['/products', r.id]" class="flex-shrink-0 w-36 no-underline text-[#0F0F0F]">
+                <img [src]="r.image" [alt]="r.title" class="w-36 h-48 object-cover rounded-xl mb-2" loading="lazy">
+                <p class="text-xs font-semibold truncate">{{ r.title }}</p>
+                <p class="text-xs text-[#6B7280]">₹{{ r.price.toFixed(2) }}</p>
+              </a>
+            }
+          </div>
+        </section>
+      }
+    }
+  </div>
+
+  @if (lightbox()) {
+    <div class="fixed inset-0 z-[300] bg-black/80 flex items-center justify-center p-6" role="dialog" aria-modal="true" aria-label="Review photo" (click)="lightbox.set('')">
+      <img [src]="lightbox()" alt="Review photo enlarged" class="max-w-full max-h-full rounded-xl">
+      <button type="button" class="absolute top-4 right-5 text-white text-3xl leading-none" aria-label="Close" (click)="lightbox.set('')">×</button>
+    </div>
+  }
+</div>

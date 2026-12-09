@@ -1,0 +1,83 @@
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+  compression:
+    enabled: true
+    min-response-size: 1024
+    mime-types: application/json
+  tomcat:
+    threads:
+      max: 200            # worker threads; raise only if CPU is idle while requests queue
+      min-spare: 20
+    max-connections: 10000  # open sockets (keep-alive users); NIO handles these cheaply
+    accept-count: 500       # queue when all workers are busy
+    connection-timeout: 10s
+    keep-alive-timeout: 20s
+    max-keep-alive-requests: 200
+
+spring:
+  config:
+    # Optional local .env file (KEY=VALUE lines). Real OS environment variables always win over it.
+    import: optional:file:${PFY_ENV_FILE:./.env}[.properties]
+  main:
+    banner-mode: off
+  jmx:
+    enabled: false
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+  web:
+    resources:
+      add-mappings: false   # pure API, no static resources
+  jackson:
+    default-property-inclusion: non_null
+    deserialization:
+      fail-on-unknown-properties: false
+  datasource:
+    url: ${PFY_DB_URL:jdbc:h2:file:./data/pfy;DB_CLOSE_ON_EXIT=FALSE}
+    username: ${PFY_DB_USER:sa}
+    password: ${PFY_DB_PASSWORD:}
+    hikari:
+      maximum-pool-size: ${PFY_DB_POOL:20}
+      minimum-idle: 5
+      connection-timeout: 5000
+  sql:
+    init:
+      mode: never           # schema is owned by Flyway (src/main/resources/db/migration)
+  flyway:
+    enabled: true
+    locations: classpath:db/migration/common
+
+logging:
+  level:
+    root: INFO
+    org.springframework: WARN
+    com.zaxxer.hikari: WARN
+
+app:
+  jwt:
+    secret: ${PFY_JWT_SECRET:}      # >= 32 chars. If empty a random key is generated on each start (dev only)
+    ttl-hours: 24
+  cors:
+    allowed-origins: ${PFY_CORS_ORIGINS:http://localhost:4200}
+  seed:
+    enabled: ${PFY_SEED:true}       # demo users + posters when the DB is empty
+  admin:                            # optional: bootstrap a real admin when none exists
+    email: ${PFY_ADMIN_EMAIL:}
+    password: ${PFY_ADMIN_PASSWORD:}
+  payments:
+    demo: true              # pretend card/PayPal methods that confirm instantly. Disabled in the prod profile.
+  shipping-flat: 5.99
+  max-quantity-per-line: 20
+  rate-limit:
+    enabled: ${PFY_RATE_LIMIT:true}
+    trust-forward-header: ${PFY_TRUST_PROXY:false}   # true only behind a proxy you control (nginx, ALB...)
+    # Token buckets: `capacity` = burst size, `refill-per-second` = sustained rate. Key = user id, else client IP.
+    general:
+      capacity: 120
+      refill-per-second: 10         # ~600 req/min sustained per client
+    auth:                           # login / register / change-password
+      capacity: 10
+      refill-per-second: 0.1667     # ~10 per minute
+    write:                          # every other POST / PUT / PATCH / DELETE
+      capacity: 30
+      refill-per-second: 0.5        # ~30 per minute

@@ -1,0 +1,188 @@
+<main>
+  <div class="scroll-progress" aria-hidden="true"></div>
+
+  <!-- Hero Section -->
+  <section class="relative min-h-[90vh] flex items-center bg-[#F8F7F4] overflow-hidden" style="padding-top: 2rem">
+    <div class="container">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+
+        <!-- Left: Copy -->
+        <div class="hero-copy">
+          <div class="hero-badges flex items-center gap-2 mb-6">
+            <span class="badge badge-red">New Arrivals</span>
+            <span class="text-sm text-[#6B7280]">12 new posters this week</span>
+          </div>
+
+          <h1 class="hero-title font-display text-5xl md:text-6xl lg:text-7xl font-extrabold text-[#0F0F0F] leading-tight mb-6">
+            Art for<br>
+            <span class="font-accent text-[#E84040]">Every</span> Wall.
+          </h1>
+
+          <p class="hero-subtitle text-lg text-[#6B7280] leading-relaxed mb-8 max-w-md">
+            Discover unique posters from independent artists. From abstract to photography — find the perfect piece that speaks to you.
+          </p>
+
+          <div class="hero-cta flex flex-wrap gap-3">
+            <a routerLink="/products" appMagnetic class="btn btn-primary btn-lg">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              Browse Posters
+            </a>
+            <a routerLink="/auth/register" appMagnetic class="btn btn-secondary btn-lg">Sell Your Art</a>
+          </div>
+
+          <div class="hero-badges flex gap-8 mt-10">
+            <div>
+              <p class="stat-num font-display text-2xl font-extrabold text-[#0F0F0F]" data-count="500" data-suffix="+">500+</p>
+              <p class="text-xs text-[#6B7280] mt-0.5">Unique Posters</p>
+            </div>
+            <div class="w-px bg-[#E5E5E0]"></div>
+            <div>
+              <p class="stat-num font-display text-2xl font-extrabold text-[#0F0F0F]" data-count="120" data-suffix="+">120+</p>
+              <p class="text-xs text-[#6B7280] mt-0.5">Artists</p>
+            </div>
+            <div class="w-px bg-[#E5E5E0]"></div>
+            <div>
+              <p class="stat-num font-display text-2xl font-extrabold text-[#0F0F0F]" data-count="4.9" data-decimals="1" data-suffix="/5">4.9/5</p>
+              <p class="text-xs text-[#6B7280] mt-0.5">Avg Rating</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Image Grid -->
+        <div class="relative h-[500px] hidden lg:block">
+          <div class="hero-img-1 absolute top-0 right-16 w-56 h-72 rounded-2xl overflow-hidden shadow-2xl rotate-3">
+            <img src="https://images.unsplash.com/photo-1579547945413-497e1b99dac0?w=600&q=80" alt="Abstract poster" class="w-full h-full object-cover">
+          </div>
+          <div class="hero-img-2 absolute top-24 right-0 w-48 h-64 rounded-2xl overflow-hidden shadow-2xl -rotate-2">
+            <img src="https://images.unsplash.com/photo-1536924940846-227afb31e2a5?w=600&q=80" alt="Jazz poster" class="w-full h-full object-cover">
+          </div>
+          <div class="hero-img-3 absolute bottom-0 right-24 w-52 h-56 rounded-2xl overflow-hidden shadow-2xl rotate-1">
+            <img src="https://images.unsplash.com/photo-1500462918059-b1a0cb512f1d?w=600&q=80" alt="Colorful poster" class="w-full h-full object-cover">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Scrolling word band: speeds up and flips direction with your scroll -->
+  <section class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      @for (copy of [1, 2]; track copy) {
+        <div class="marquee-item">
+          @for (w of marqueeWords; track w; let i = $index) {
+            <span [class.outline]="i % 2 === 1">{{ w }}</span>
+            <span class="star">✦</span>
+          }
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- Statement: words light up as you scroll through it -->
+  <section class="statement-section py-28 md:py-40 bg-[#F8F7F4]">
+    <div class="container">
+      <p class="statement-text text-[#0F0F0F]">
+        Every wall is a blank page. We connect it with <span class="font-accent">independent artists</span> who turn walls into stories, one poster at a time.
+      </p>
+    </div>
+  </section>
+
+  <!-- Categories Section -->
+  <section class="categories-section py-20 bg-white">
+    <div class="container">
+      <div class="text-center mb-12">
+        <h2 class="section-title font-display text-3xl font-extrabold text-[#0F0F0F] mb-3">Browse by <em class="font-accent">Style</em></h2>
+        <p class="section-sub text-[#6B7280]">Find posters that match your aesthetic</p>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+        @for (cat of categories; track cat.slug) {
+          <a [routerLink]="['/products']" [queryParams]="{category: cat.slug}"
+             class="category-card group flex flex-col items-center justify-center gap-3 p-6 rounded-2xl border border-[#E5E5E0] hover:border-[#E84040] hover:shadow-md transition-all no-underline cursor-pointer">
+            <span class="text-3xl">{{ cat.emoji }}</span>
+            <span class="text-sm font-semibold text-[#0F0F0F]">{{ cat.name }}</span>
+          </a>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured Products -->
+  <section class="featured-section py-20 bg-[#F8F7F4]">
+    <div class="container">
+      <div class="flex items-end justify-between mb-12">
+        <div>
+          <h2 class="section-title font-display text-3xl font-extrabold text-[#0F0F0F] mb-2">Featured <em class="font-accent">Posters</em></h2>
+          <p class="section-sub text-[#6B7280]">Handpicked favorites from our collection</p>
+        </div>
+        <a routerLink="/products" class="btn btn-secondary hidden md:inline-flex">View All</a>
+      </div>
+
+      @if (loading()) {
+        <div class="products-grid">
+          @for (i of [1,2,3,4,5,6,7,8]; track i) {
+            <div class="card">
+              <div class="skeleton w-full h-64"></div>
+              <div class="p-4 space-y-2">
+                <div class="skeleton h-4 w-3/4"></div>
+                <div class="skeleton h-4 w-1/2"></div>
+              </div>
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="products-grid">
+          @for (product of featured(); track product.id) {
+            <div class="product-card-animate">
+              <app-product-card [product]="product" />
+            </div>
+          }
+        </div>
+        <div class="text-center mt-10 md:hidden">
+          <a routerLink="/products" class="btn btn-secondary">View All Posters</a>
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section class="steps-section py-20 bg-white">
+    <div class="container">
+      <div class="text-center mb-14">
+        <h2 class="section-title font-display text-3xl font-extrabold text-[#0F0F0F] mb-3">How It <em class="font-accent">Works</em></h2>
+        <p class="section-sub text-[#6B7280]">Simple. Fast. Beautiful.</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div class="step-card flex flex-col items-center text-center p-8 rounded-2xl border border-[#E5E5E0] hover:border-[#E84040] transition-colors">
+          <svg width="40" height="40" fill="none" stroke="#E84040" stroke-width="1.5" viewBox="0 0 24 24" class="step-icon mb-4"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span class="step-num w-8 h-8 bg-[#E84040] text-white rounded-full flex items-center justify-center text-sm font-bold mb-4">1</span>
+          <h3 class="font-display font-bold text-lg text-[#0F0F0F] mb-2">Browse &amp; Discover</h3>
+          <p class="text-sm text-[#6B7280] leading-relaxed">Explore hundreds of unique posters from independent artists worldwide.</p>
+        </div>
+        <div class="step-card flex flex-col items-center text-center p-8 rounded-2xl border border-[#E5E5E0] hover:border-[#E84040] transition-colors">
+          <svg width="40" height="40" fill="none" stroke="#E84040" stroke-width="1.5" viewBox="0 0 24 24" class="step-icon mb-4"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+          <span class="step-num w-8 h-8 bg-[#E84040] text-white rounded-full flex items-center justify-center text-sm font-bold mb-4">2</span>
+          <h3 class="font-display font-bold text-lg text-[#0F0F0F] mb-2">Choose Your Size</h3>
+          <p class="text-sm text-[#6B7280] leading-relaxed">Select from multiple print sizes. All posters printed on premium quality paper.</p>
+        </div>
+        <div class="step-card flex flex-col items-center text-center p-8 rounded-2xl border border-[#E5E5E0] hover:border-[#E84040] transition-colors">
+          <svg width="40" height="40" fill="none" stroke="#E84040" stroke-width="1.5" viewBox="0 0 24 24" class="step-icon mb-4"><path d="M5 12H19M12 5l7 7-7 7"/></svg>
+          <span class="step-num w-8 h-8 bg-[#E84040] text-white rounded-full flex items-center justify-center text-sm font-bold mb-4">3</span>
+          <h3 class="font-display font-bold text-lg text-[#0F0F0F] mb-2">Fast Delivery</h3>
+          <p class="text-sm text-[#6B7280] leading-relaxed">Secure checkout and fast shipping right to your door.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA: Become a Seller -->
+  <section class="cta-section py-20 bg-[#0F0F0F]">
+    <div class="container">
+      <div class="cta-section-content text-center max-w-2xl mx-auto">
+        <h2 class="cta-title font-display text-4xl font-extrabold text-white mb-4">Share Your Art with the <em class="font-accent">World</em></h2>
+        <p class="cta-text text-gray-400 mb-8 text-lg">Join 120+ independent artists already selling on PosterForYou. Set your own prices, reach art lovers globally.</p>
+        <a routerLink="/auth/register" [queryParams]="{role:'seller'}" appMagnetic class="cta-btn btn btn-primary btn-lg">Start Selling Today</a>
+      </div>
+    </div>
+  </section>
+</main>

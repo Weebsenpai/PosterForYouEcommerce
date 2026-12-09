@@ -1,0 +1,35 @@
+# Activate with: SPRING_PROFILES_ACTIVE=prod   (or --spring.profiles.active=prod)
+# Target: Supabase Postgres. Required settings are listed in .env.example and the README.
+spring:
+  datasource:
+    # No localhost default on purpose: the app must refuse to start if these are missing.
+    url: ${PFY_DB_URL}
+    username: ${PFY_DB_USER}
+    password: ${PFY_DB_PASSWORD}
+    hikari:
+      schema: ${PFY_DB_SCHEMA:pfy}   # all app tables live in their own schema, not Supabase's exposed "public"
+      # Keep this small: Supabase caps connections per plan, and one instance rarely needs more than ~10.
+      maximum-pool-size: ${PFY_DB_POOL:10}
+      minimum-idle: 2
+      connection-timeout: 5000
+      max-lifetime: 600000        # recycle connections every 10 min (below pooler/idle timeouts)
+      keepalive-time: 120000      # ping idle connections so the pooler doesn't silently drop them
+  flyway:
+    schemas: ${PFY_DB_SCHEMA:pfy}
+    default-schema: ${PFY_DB_SCHEMA:pfy}
+    create-schemas: true
+    # common schema + Postgres-only migrations (Supabase Data API lock-down)
+    locations: classpath:db/migration/common,classpath:db/migration/postgres
+
+app:
+  payments:
+    demo: false             # real money only: orders are confirmed by a verified Razorpay payment
+  seed:
+    enabled: false          # never ship demo accounts to production
+  rate-limit:
+    trust-forward-header: ${PFY_TRUST_PROXY:true}
+
+logging:
+  level:
+    root: WARN
+    com.pfy: INFO

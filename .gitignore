@@ -1,0 +1,11 @@
+# secrets and local config: never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.idea/

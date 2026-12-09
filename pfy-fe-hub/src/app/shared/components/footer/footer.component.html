@@ -1,0 +1,91 @@
+<footer class="site-footer relative overflow-hidden bg-[#111111] text-white">
+  <!-- Accent line -->
+  <div class="footer-line h-px w-full origin-left bg-gradient-to-r from-[#E84040] via-[#E84040]/40 to-transparent"></div>
+
+  <div class="pt-16 pb-10">
+  <div class="container">
+    <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-[1.6fr_1fr_1fr_1fr] gap-x-8 gap-y-12">
+
+      <!-- Brand -->
+      <div class="footer-col col-span-2 md:col-span-4 lg:col-span-1 max-w-sm">
+        <a routerLink="/" class="inline-flex items-center gap-2.5 mb-5 no-underline text-white">
+          <span class="w-9 h-9 bg-[#E84040] rounded-lg flex items-center justify-center text-white text-sm font-bold">P</span>
+          <span class="font-display font-extrabold text-xl">PosterForYou</span>
+        </a>
+        <p class="text-sm text-gray-400 leading-relaxed mb-6">
+          The marketplace for unique posters from independent artists and photographers around the world.
+        </p>
+
+        <div class="flex items-center gap-2.5">
+          <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram"
+             class="social-link w-9 h-9 rounded-full border border-white/10 flex items-center justify-center text-gray-400 hover:text-white hover:bg-[#E84040] hover:border-[#E84040] transition-all duration-200">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.8" fill="currentColor"/></svg>
+          </a>
+          <a href="https://x.com" target="_blank" rel="noopener noreferrer" aria-label="X"
+             class="social-link w-9 h-9 rounded-full border border-white/10 flex items-center justify-center text-gray-400 hover:text-white hover:bg-[#E84040] hover:border-[#E84040] transition-all duration-200">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M4 4l16 16M20 4L4 20"/></svg>
+          </a>
+          <a href="https://pinterest.com" target="_blank" rel="noopener noreferrer" aria-label="Pinterest"
+             class="social-link w-9 h-9 rounded-full border border-white/10 flex items-center justify-center text-gray-400 hover:text-white hover:bg-[#E84040] hover:border-[#E84040] transition-all duration-200">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M11 9.5c1.5-1 3.5-.5 3.5 1.5 0 2-1.5 3.5-3 3.5M10.5 13l-1.5 6"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- Shop -->
+      <div class="footer-col">
+        <h4 class="font-semibold text-xs uppercase tracking-widest mb-5 text-white">Shop</h4>
+        <ul class="space-y-3 list-none p-0 m-0">
+          <li><a routerLink="/products" class="footer-link">All Posters</a></li>
+          <li><a routerLink="/products" [queryParams]="{category:'abstract'}" class="footer-link">Abstract</a></li>
+          <li><a routerLink="/products" [queryParams]="{category:'photography'}" class="footer-link">Photography</a></li>
+          <li><a routerLink="/products" [queryParams]="{category:'vintage'}" class="footer-link">Vintage</a></li>
+          <li><a routerLink="/products" [queryParams]="{category:'minimalist'}" class="footer-link">Minimalist</a></li>
+        </ul>
+      </div>
+
+      <!-- Sell -->
+      <div class="footer-col">
+        <h4 class="font-semibold text-xs uppercase tracking-widest mb-5 text-white">Sell</h4>
+        <ul class="space-y-3 list-none p-0 m-0">
+          <li><a routerLink="/auth/register" class="footer-link">Become a Seller</a></li>
+          <li><a routerLink="/seller" class="footer-link">Seller Dashboard</a></li>
+          <li><a routerLink="/" class="footer-link">Pricing Guide</a></li>
+        </ul>
+      </div>
+
+      <!-- Help -->
+      <div class="footer-col">
+        <h4 class="font-semibold text-xs uppercase tracking-widest mb-5 text-white">Help</h4>
+        <ul class="space-y-3 list-none p-0 m-0">
+          <li><a routerLink="/faq" class="footer-link">FAQ</a></li>
+          <li><a routerLink="/shipping" class="footer-link">Shipping Info</a></li>
+          <li><a routerLink="/returns" class="footer-link">Returns</a></li>
+          <li><a routerLink="/contact" class="footer-link">Contact Us</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Giant wordmark -->
+    <div class="footer-wordmark select-none pointer-events-none mt-14 -mb-4 md:-mb-8 overflow-hidden" aria-hidden="true">
+      <p class="footer-wordmark-text font-display font-extrabold leading-none text-center whitespace-nowrap m-0
+                text-[clamp(3rem,13vw,11rem)] bg-gradient-to-b from-white/15 to-white/0 bg-clip-text text-transparent">
+        PosterForYou
+      </p>
+    </div>
+
+    <!-- Bottom bar -->
+    <div class="footer-bottom relative border-t border-white/10 pt-6 flex flex-col md:flex-row items-center justify-between gap-4">
+      <p class="text-xs text-gray-500 m-0">&copy; {{ year }} PosterForYou. All rights reserved.</p>
+      <div class="flex items-center gap-6">
+        <a routerLink="/privacy" class="text-xs text-gray-500 hover:text-white transition-colors no-underline">Privacy Policy</a>
+        <a routerLink="/terms" class="text-xs text-gray-500 hover:text-white transition-colors no-underline">Terms of Service</a>
+        <button type="button" (click)="scrollToTop()" aria-label="Back to top"
+                class="w-9 h-9 rounded-full border border-white/10 bg-transparent text-gray-400 hover:text-white hover:bg-[#E84040] hover:border-[#E84040] transition-all duration-200 flex items-center justify-center cursor-pointer">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+  </div>
+</footer>

@@ -1,0 +1,23 @@
+# Run the whole shop locally or on one server:   docker compose up --build
+# Then open http://localhost:8080 (the web app; it forwards /api to the backend).
+#
+# Before the first run create pfy-be-hub/.env from pfy-be-hub/.env.example (database address and password, JWT secret).
+# With this file the app sits behind nginx, so the real client IP arrives in X-Forwarded-For.
+services:
+  backend:
+    build: ./pfy-be-hub
+    env_file: ./pfy-be-hub/.env
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      PFY_TRUST_PROXY: "true"
+      PFY_CORS_ORIGINS: http://localhost:8080
+      PFY_FRONTEND_URL: http://localhost:8080
+    restart: unless-stopped
+
+  web:
+    build: ./pfy-fe-hub
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
