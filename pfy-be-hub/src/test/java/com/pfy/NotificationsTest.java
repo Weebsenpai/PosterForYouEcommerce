@@ -5,6 +5,7 @@ import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.after;
 import static org.mockito.Mockito.timeout;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
@@ -63,6 +64,21 @@ class NotificationsTest extends IntegrationTestBase {
         ArgumentCaptor<String> body = ArgumentCaptor.forClass(String.class);
         verify(mailer, timeout(3000)).send(eq("new.person@example.com"), contains("Welcome"), body.capture());
         org.junit.jupiter.api.Assertions.assertTrue(body.getValue().contains("New Person"));
+    }
+
+    @Test
+    void resetEmailsLimitedToThreePerDay() throws Exception {
+        mvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\":\"Forgetful\",\"email\":\"forgetful@example.com\",\"password\":\"password123\",\"role\":\"buyer\"}"))
+                .andExpect(status().isCreated());
+        for (int i = 0; i < 5; i++) { // five requests: the answer is always the same, only three emails go out
+            mvc.perform(post("/api/auth/forgot").contentType(MediaType.APPLICATION_JSON).content("{\"email\":\"forgetful@example.com\"}"))
+                    .andExpect(status().isNoContent());
+        }
+        verify(mailer, timeout(4000).times(3)).send(eq("forgetful@example.com"), contains("Reset your"), anyString());
+        verify(mailer, after(800).times(3)).send(eq("forgetful@example.com"), contains("Reset your"), anyString()); // no fourth
+        // other emails are not limited: the welcome mail and a later notice still go through
+        verify(mailer, timeout(3000)).send(eq("forgetful@example.com"), contains("Welcome"), anyString());
     }
 
     @Test

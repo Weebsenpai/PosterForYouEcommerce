@@ -13,7 +13,7 @@ $env:JAVA_HOME = 'C:\Users\mochouhan\Software\OpenJDK17U-jdk_x64_windows_hotspot
 $env:Path = "$env:JAVA_HOME\bin;C:\Users\mochouhan\Software\apache-maven-3.10.2-bin\apache-maven-3.10.2\bin;$env:Path"
 
 mvn spring-boot:run                 # dev, http://localhost:8080
-mvn test                            # 29 tests
+mvn test                            # 32 tests
 mvn package; java -Xmx256m -jar target/pfy-be-hub-1.0.0.jar
 ```
 

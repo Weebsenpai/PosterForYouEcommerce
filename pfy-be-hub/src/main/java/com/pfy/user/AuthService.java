@@ -31,6 +31,8 @@ import com.pfy.user.UserRepository.UserRow;
 @Service
 public class AuthService {
 
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(AuthService.class);
+
     private final UserRepository users;
     private final JwtService jwt;
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(10);
@@ -112,17 +114,32 @@ public class AuthService {
         notify.passwordChanged(cur.email(), cur.name());
     }
 
-    /** Emails a one-time link valid for 30 minutes. Does nothing (silently) for unknown or disabled accounts. */
+    /** A person can ask for this many reset emails in any 24 hours. Every other email is unlimited. */
+    static final int MAX_RESET_EMAILS_PER_DAY = 3;
+
+    /**
+     * Emails a one-time link valid for 30 minutes. Does nothing (silently) for unknown or disabled accounts, and once
+     * the account has had {@value #MAX_RESET_EMAILS_PER_DAY} reset emails in the last 24 hours. The answer is the same
+     * in every case, so nobody can tell from it whether an account exists.
+     */
     public void forgotPassword(String rawEmail) {
         UserRow row = users.findByEmail(normalizeEmail(rawEmail)).orElse(null);
         if (row == null || !row.active()) return;
+        Instant now = Instant.now();
+        long recent = jdbc.sql("SELECT COUNT(*) FROM password_resets WHERE user_id = :u AND created_at > :since")
+                .param("u", row.id()).param("since", Timestamp.from(now.minus(24, ChronoUnit.HOURS)))
+                .query(Long.class).single();
+        if (recent >= MAX_RESET_EMAILS_PER_DAY) {
+            log.info("Reset email not sent: user {} already had {} in the last 24 hours", row.id(), recent);
+            return;
+        }
         byte[] bytes = new byte[32];
         random.nextBytes(bytes);
         String token = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
         jdbc.sql("UPDATE password_resets SET used = TRUE WHERE user_id = :u AND used = FALSE").param("u", row.id()).update();
-        jdbc.sql("INSERT INTO password_resets (token_hash, user_id, expires_at, used) VALUES (:h, :u, :e, FALSE)")
+        jdbc.sql("INSERT INTO password_resets (token_hash, user_id, expires_at, used, created_at) VALUES (:h, :u, :e, FALSE, :c)")
                 .param("h", sha256(token)).param("u", row.id())
-                .param("e", Timestamp.from(Instant.now().plus(30, ChronoUnit.MINUTES))).update();
+                .param("e", Timestamp.from(now.plus(30, ChronoUnit.MINUTES))).param("c", Timestamp.from(now)).update();
         notify.passwordReset(row.email(), row.name(), frontendUrl + "/auth/reset?token=" + token);
     }
 

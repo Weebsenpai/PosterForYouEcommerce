@@ -45,7 +45,9 @@ Service page → copy the address at the top (like `https://pfy-api.onrender.com
 If the address differs from what you typed for `PFY_API_URL`, fix it under **Environment** (Render redeploys by itself).
 
 Other settings to add under **Environment** when you need them (same names as `pfy-be-hub/.env.example`):
-`PFY_RAZORPAY_KEY_ID`, `PFY_RAZORPAY_KEY_SECRET`, `PFY_RAZORPAY_WEBHOOK_SECRET`, `RESEND_EMAIL_API_KEY`, `PFY_MAIL_FROM` (or the Mailtrap pair for testing).
+`PFY_RAZORPAY_KEY_ID`, `PFY_RAZORPAY_KEY_SECRET`, `PFY_RAZORPAY_WEBHOOK_SECRET`, `BREVO_API_KEY` and `PFY_MAIL_FROM` (real email, see below), or the Mailtrap pair for testing. Do not use SMTP: Render blocks it on the free plan.
+
+**Real email with Brevo (free, no domain):** Brevo dashboard -> Senders, domains, IPs -> add and confirm a sender address; SMTP & API -> create an API key. In Render set `BREVO_API_KEY` = the key and `PFY_MAIL_FROM` = `PosterForYou <that confirmed address>`, and remove the Mailtrap variables (Mailtrap wins when its token is set), or set `PFY_MAIL_PROVIDER=brevo`.
 
 ### A4. Auto-deploy
 Nothing to set up: **Auto-Deploy** is on (`autoDeployTrigger: commit`) and `render.yaml` limits it to changes under `pfy-be-hub/`. The frontend redeploys on Netlify by itself. The GitHub Action `deploy-backend.yml` is only for the Oracle option and skips itself without secrets.

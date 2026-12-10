@@ -13,11 +13,11 @@ import { call } from '../../../core/http/api';
       <div class="w-full max-w-md">
         <div class="text-center mb-8">
           <h1 class="font-display text-2xl font-extrabold text-[#0F0F0F]">Forgot your <em class="font-accent">password?</em></h1>
-          <p class="text-[#6B7280] text-sm mt-1">Enter your email and we will send you a reset link.</p>
+          <p class="text-[#6B7280] text-sm mt-1">Enter your email and we will send you a reset link. You can request up to 3 reset emails per day.</p>
         </div>
         <div class="card p-8">
           @if (sent()) {
-            <p class="text-sm text-[#0F0F0F]">If an account exists for <b>{{ email() }}</b>, a reset link is on its way. It works for 30 minutes.</p>
+            <p class="text-sm text-[#0F0F0F]">If an account exists for <b>{{ email() }}</b>, a reset link is on its way. It works for 30 minutes. (Up to 3 reset emails per day.)</p>
             <a routerLink="/auth/login" class="btn btn-secondary w-full mt-6">Back to sign in</a>
           } @else {
             @if (error()) { <div class="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg px-4 py-3 mb-6">{{ error() }}</div> }

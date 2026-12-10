@@ -300,7 +300,7 @@ Work through this list.
 ## Tests and CI
 
 ```bash
-# backend: 29 tests, use an in-memory database and need no keys
+# backend: 32 tests, use an in-memory database and need no keys
 cd pfy-be-hub && mvn test
 
 # frontend
