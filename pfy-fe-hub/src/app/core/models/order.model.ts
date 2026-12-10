@@ -49,3 +49,18 @@ export interface CreateOrderRequest {
   paymentMethod: string;
   couponCode?: string;
 }
+
+/** A coupon a shopper can use right now (from GET /coupons/active). */
+export interface Offer {
+  code: string;
+  kind: "percent" | "flat";
+  value: number;
+  minOrder: number;
+  expiresAt?: string | null;
+}
+
+/** Delivery rule: `fee` rupees unless the items come to at least `freeOver`. */
+export interface ShippingRule {
+  fee: number;
+  freeOver: number;
+}

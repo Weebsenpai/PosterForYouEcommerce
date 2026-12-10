@@ -5,6 +5,7 @@ import { AuthService } from './auth.service';
 import { Cart, CartItem } from '../models/cart.model';
 import { Product, PosterSize } from '../models/product.model';
 import { ToastService } from './toast.service';
+import { ShippingRule } from '../models/order.model';
 
 @Injectable({ providedIn: 'root' })
 export class CartService {
@@ -16,7 +17,15 @@ export class CartService {
 
   itemCount = computed(() => this._items().reduce((acc, i) => acc + i.quantity, 0));
   subtotal = computed(() => this._items().reduce((acc, i) => acc + i.product.price * i.quantity, 0));
-  shipping = computed(() => this._items().length > 0 ? 5.99 : 0);
+  /** Delivery rule from the server (these are only the values shown before it answers; the server decides the real fee). */
+  shippingRule = signal<ShippingRule>({ fee: 150, freeOver: 450 });
+  shipping = computed(() => {
+    if (this._items().length === 0) return 0;
+    const r = this.shippingRule();
+    return this.subtotal() >= r.freeOver ? 0 : r.fee;
+  });
+  /** How much more the shopper must add for free delivery (0 when already free or the cart is empty). */
+  freeShippingGap = computed(() => this._items().length === 0 ? 0 : Math.max(0, this.shippingRule().freeOver - this.subtotal()));
   total = computed(() => this.subtotal() + this.shipping());
 
   private http = inject(HttpClient);
@@ -24,6 +33,7 @@ export class CartService {
   private syncTimer?: ReturnType<typeof setTimeout>;
 
   constructor(private toast: ToastService) {
+    this.loadShippingRule();
     // A signed-in buyer's cart is copied to the server (quietly, after they stop clicking) so a forgotten cart can be followed up once.
     effect(() => {
       const items = this._items();
@@ -83,6 +93,14 @@ export class CartService {
     if (quantity <= 0) { this.removeItem(itemId); return; }
     this._items.update(items => items.map(i => i.id === itemId ? { ...i, quantity } : i));
     this.saveCart();
+  }
+
+  /** Reads the delivery rule once. If the server cannot be reached the built-in values stay, and the server still charges the real fee. */
+  private loadShippingRule(): void {
+    this.http.get<ShippingRule>(`${environment.apiUrl}/shipping`).subscribe({
+      next: r => { if (r && r.fee >= 0 && r.freeOver >= 0) this.shippingRule.set(r); },
+      error: () => {},
+    });
   }
 
   clearCart(): void {

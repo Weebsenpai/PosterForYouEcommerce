@@ -1,8 +1,8 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 import { call } from '../http/api';
-import { Order, OrderStatus, CreateOrderRequest } from '../models/order.model';
+import { Order, OrderStatus, CreateOrderRequest, Offer } from '../models/order.model';
 import { CartService } from './cart.service';
 import { Address } from '../models/user.model';
 
@@ -30,6 +30,13 @@ export class OrderService {
     // An unpaid (pending) order keeps the cart until the payment succeeds, so a closed payment window loses nothing.
     if (order.status !== 'pending') this.cartService.clearCart();
     return order;
+  }
+
+  /** Coupons that can be used right now, shown beside the cart and at checkout. */
+  offers = signal<Offer[]>([]);
+
+  async loadOffers(): Promise<void> {
+    try { this.offers.set(await call(this.http.get<Offer[]>(`${API}/coupons/active`))); } catch { /* offers are a nicety: never block the cart */ }
   }
 
   /** Preview only: the server recalculates the discount when the order is placed. */

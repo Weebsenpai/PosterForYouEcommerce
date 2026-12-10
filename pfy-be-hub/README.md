@@ -13,7 +13,7 @@ $env:JAVA_HOME = 'C:\Users\mochouhan\Software\OpenJDK17U-jdk_x64_windows_hotspot
 $env:Path = "$env:JAVA_HOME\bin;C:\Users\mochouhan\Software\apache-maven-3.10.2-bin\apache-maven-3.10.2\bin;$env:Path"
 
 mvn spring-boot:run                 # dev, http://localhost:8080
-mvn test                            # 32 tests
+mvn test                            # 35 tests
 mvn package; java -Xmx256m -jar target/pfy-be-hub-1.0.0.jar
 ```
 
@@ -59,6 +59,7 @@ Errors: `{ timestamp, status, error, message, errors? }`.
 | **Timeline** | `GET /api/orders/{id}/events` (status history) | order owner / seller / admin |
 | **Wishlist** | `GET /api/wishlist` · `PUT/DELETE /api/wishlist/{productId}` | buyer |
 | **Coupons** | `POST /api/coupons/validate` `{code, subtotal}` (preview; `couponCode` on `POST /api/orders` applies it) | buyer |
+| | `GET /api/coupons/active` (codes usable right now: code, kind, value, minOrder, expiresAt) · `GET /api/shipping` (`{fee, freeOver}`) | public |
 | **Password reset** | `POST /api/auth/forgot` `{email}` (always 204) · `POST /api/auth/reset` `{token, newPassword}` | public |
 | **Emails** | Sent in the background after the database commit, so a slow provider never delays or breaks a request: welcome, password reset / changed, order confirmed (buyer receipt + a "ship this" note per seller), shipped (with tracking), delivered, cancelled, refunded, unpaid order expired, seller payout, account blocked / inactive / reinstated, poster taken down, new poster report (to admins), payment-after-cancel alert (to admins), daily low-stock digest (sellers, 09:00 IST) | |
 | **Review photos** | `POST /api/reviews/{id}/photos` (multipart `file`, buyer, own review, max 3, JPEG/PNG/WebP up to 700 KB, type checked from the bytes) · `GET /api/review-photos/{id}` (public). Reviews carry `verified` (delivered order) and `photos` ids | buyer / public |

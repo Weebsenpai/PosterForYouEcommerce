@@ -7,7 +7,7 @@ import { OrderService } from '../../core/services/order.service';
 import { AuthService } from '../../core/services/auth.service';
 import { ToastService } from '../../core/services/toast.service';
 import { Address } from '../../core/models/user.model';
-import { Order } from '../../core/models/order.model';
+import { Offer, Order } from '../../core/models/order.model';
 import { PaymentCancelled, PaymentService } from '../../core/services/payment.service';
 
 @Component({
@@ -29,7 +29,19 @@ export class CheckoutComponent implements OnInit {
   /** An order that was created but not paid yet (payment window closed). Pressing pay again reuses it. */
   pendingOrder = signal<Order | null>(null);
 
-  ngOnInit(): void { void this.payments.loadConfig(); }
+  ngOnInit(): void {
+    void this.payments.loadConfig();
+    void this.orderService.loadOffers();
+  }
+
+  /** Coupons that can be used right now, shown under the code box. */
+  offers = this.orderService.offers;
+  offerTitle(o: Offer): string { return o.kind === 'percent' ? `${o.value}% off` : `₹${o.value} off`; }
+  offerGap(o: Offer): number { return Math.max(0, o.minOrder - this.cart.subtotal()); }
+  async useOffer(o: Offer): Promise<void> {
+    this.couponInput.set(o.code);
+    await this.applyCoupon();
+  }
 
   step = signal<1 | 2 | 3>(1);
   placing = signal(false);

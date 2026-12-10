@@ -200,13 +200,13 @@ The provider is picked automatically: Mailtrap if its token is set, otherwise Re
 
 | Setting | File | Default |
 |---|---|---|
-| Flat shipping fee | `pfy-be-hub/src/main/resources/application.yml` (`app.shipping-flat`) **and** `pfy-fe-hub/src/app/core/services/cart.service.ts` (`shipping`) | 5.99 |
+| Delivery fee, and the order value above which delivery is free | `pfy-be-hub/src/main/resources/application.yml` (`app.shipping.fee`, `app.shipping.free-over`; env `APP_SHIPPING_FEE`, `APP_FREE_SHIPPING_OVER`) | ₹150, free from ₹450 |
 | Max quantity per cart line | `application.yml` (`app.max-quantity-per-line`) | 20 |
 | Login lifetime | `application.yml` (`app.jwt.ttl-hours`) | 24 hours |
 | Rate-limit buckets | `application.yml` (`app.rate-limit`) | see file |
 | API address for the web app | `pfy-fe-hub/src/environments/environment.ts` (dev) and `environment.prod.ts` (live) | `http://localhost:8080/api` / `/api` |
 
-The shipping fee is shown to buyers by the web app but charged by the backend. If you change one, change the other, or the cart total will not match the order total.
+The backend decides the fee (judged on the item total before any coupon) and the web app reads the rule from `GET /api/shipping`, so there is one place to change it.
 
 ---
 
@@ -279,7 +279,7 @@ Work through this list.
 **Payments**
 - [ ] Complete Razorpay KYC and switch to **live** keys.
 - [ ] Add the live webhook (`https://YOUR-DOMAIN/api/payments/webhook`) and set `PFY_RAZORPAY_WEBHOOK_SECRET`.
-- [ ] Decide your commission (`APP_COMMISSION_PERCENT`) and shipping fee (both places, see above).
+- [ ] Decide your commission (`APP_COMMISSION_PERCENT`) and delivery fee (see above).
 
 **Email**
 - [ ] Verify your domain in Resend, set `RESEND_EMAIL_API_KEY` and `PFY_MAIL_FROM`.
@@ -300,7 +300,7 @@ Work through this list.
 ## Tests and CI
 
 ```bash
-# backend: 32 tests, use an in-memory database and need no keys
+# backend: 35 tests, use an in-memory database and need no keys
 cd pfy-be-hub && mvn test
 
 # frontend

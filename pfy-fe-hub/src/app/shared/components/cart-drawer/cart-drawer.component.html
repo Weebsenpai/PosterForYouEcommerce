@@ -60,8 +60,32 @@
           <span>Subtotal</span><span>₹{{ cart.subtotal().toFixed(2) }}</span>
         </div>
         <div class="flex justify-between text-sm text-[#6B7280]">
-          <span>Shipping</span><span>₹{{ cart.shipping().toFixed(2) }}</span>
+          <span>Delivery</span>
+          @if (cart.shipping() === 0) { <span class="text-green-700 font-medium">FREE</span> } @else { <span>₹{{ cart.shipping().toFixed(2) }}</span> }
         </div>
+        @if (cart.freeShippingGap() > 0) {
+          <div class="rounded-lg bg-[#F8F7F4] px-3 py-2 text-xs text-[#6B7280]">
+            Add <b class="text-[#0F0F0F]">₹{{ cart.freeShippingGap().toFixed(2) }}</b> more for <b class="text-green-700">free delivery</b>
+            <div class="mt-1.5 h-1 rounded-full bg-[#E5E5E0] overflow-hidden">
+              <div class="h-full bg-green-600" [style.width.%]="(cart.subtotal() / cart.shippingRule().freeOver) * 100"></div>
+            </div>
+          </div>
+        } @else {
+          <p class="text-xs text-green-700">You get free delivery on this order.</p>
+        }
+        @if (offers().length > 0) {
+          <div class="text-xs text-[#6B7280]">
+            <p class="font-semibold uppercase tracking-wide text-[11px] mb-1">Offers you can use at checkout</p>
+            <ul class="space-y-1">
+              @for (o of offers(); track o.code) {
+                <li class="flex items-center gap-2">
+                  <span class="rounded border border-dashed border-green-600/60 bg-green-50 px-1.5 py-0.5 font-bold tracking-wide text-green-800">{{ o.code }}</span>
+                  <span>{{ offerTitle(o) }}@if (o.minOrder > 0) { on ₹{{ o.minOrder }}+ }</span>
+                </li>
+              }
+            </ul>
+          </div>
+        }
         <div class="flex justify-between font-bold text-[#0F0F0F] text-base pt-2 border-t border-[#E5E5E0]">
           <span>Total</span><span>₹{{ cart.total().toFixed(2) }}</span>
         </div>

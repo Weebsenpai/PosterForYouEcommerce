@@ -18,6 +18,9 @@ public class CouponService {
     public record Coupon(String id, String code, String kind, BigDecimal value, BigDecimal minOrder, Integer maxUses,
                          int usedCount, Instant expiresAt, boolean active, Instant createdAt) {}
 
+    /** What a shopper may see: no ids, no usage counts. */
+    public record Offer(String code, String kind, BigDecimal value, BigDecimal minOrder, Instant expiresAt) {}
+
     /** Result of applying a code to a subtotal. */
     public record Applied(String code, BigDecimal discount) {}
 
@@ -44,6 +47,16 @@ public class CouponService {
 
     public List<Coupon> list() {
         return jdbc.sql("SELECT " + COLS + " FROM coupons ORDER BY created_at DESC, id DESC").query(CouponService::map).list();
+    }
+
+    /** Coupons that can be used right now: switched on, not expired, not used up. */
+    public List<Offer> activeOffers() {
+        Instant now = Instant.now();
+        return list().stream()
+                .filter(c -> c.active() && (c.expiresAt() == null || c.expiresAt().isAfter(now))
+                        && (c.maxUses() == null || c.usedCount() < c.maxUses()))
+                .map(c -> new Offer(c.code(), c.kind(), c.value(), c.minOrder(), c.expiresAt()))
+                .toList();
     }
 
     public Coupon create(String code, String kind, BigDecimal value, BigDecimal minOrder, Integer maxUses, Instant expiresAt) {

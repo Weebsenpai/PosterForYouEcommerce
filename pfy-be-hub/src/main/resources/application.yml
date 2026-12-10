@@ -66,7 +66,9 @@ app:
     password: ${PFY_ADMIN_PASSWORD:}
   payments:
     demo: true              # pretend card/PayPal methods that confirm instantly. Disabled in the prod profile.
-  shipping-flat: 5.99
+  shipping:
+    fee: ${APP_SHIPPING_FEE:150}              # rupees charged for delivery ...
+    free-over: ${APP_FREE_SHIPPING_OVER:450}   # ... unless the items come to at least this much
   max-quantity-per-line: 20
   rate-limit:
     enabled: ${PFY_RATE_LIMIT:true}

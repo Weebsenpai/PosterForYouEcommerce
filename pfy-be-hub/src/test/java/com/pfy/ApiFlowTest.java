@@ -109,8 +109,8 @@ class ApiFlowTest extends IntegrationTestBase {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.status").value("confirmed"))
                 .andExpect(jsonPath("$.subtotal").value(20.00))
-                .andExpect(jsonPath("$.shipping").value(5.99))
-                .andExpect(jsonPath("$.total").value(25.99))
+                .andExpect(jsonPath("$.shipping").value(150.00))
+                .andExpect(jsonPath("$.total").value(170.00))
                 .andExpect(jsonPath("$.items[0].product.title").value("Test Poster"))).get("id").asText();
         mvc.perform(get("/api/products/" + pid)).andExpect(jsonPath("$.stock").value(1));
 
@@ -170,7 +170,7 @@ class ApiFlowTest extends IntegrationTestBase {
         mvc.perform(get("/api/admin/stats").header("Authorization", "Bearer " + buyer)).andExpect(status().isForbidden());
         mvc.perform(get("/api/admin/stats").header("Authorization", "Bearer " + admin))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.revenueDelivered").value(15.99))
+                .andExpect(jsonPath("$.revenueDelivered").value(160.00))
                 .andExpect(jsonPath("$.usersByRole.buyer").value(1));
         mvc.perform(get("/api/admin/orders").param("status", "delivered").header("Authorization", "Bearer " + admin))
                 .andExpect(jsonPath("$.total").value(1));
@@ -185,7 +185,7 @@ class ApiFlowTest extends IntegrationTestBase {
                 .andExpect(jsonPath("$.items[0].role").value("buyer"))
                 .andExpect(jsonPath("$.items[0].status").value("active"))
                 .andExpect(jsonPath("$.items[0].ordersPlaced").value(2))
-                .andExpect(jsonPath("$.items[0].totalSpent").value(15.99)) // the cancelled order does not count
+                .andExpect(jsonPath("$.items[0].totalSpent").value(160.00)) // the cancelled order does not count
                 .andExpect(jsonPath("$.items[0].lastLoginAt").exists())
                 .andExpect(jsonPath("$.items[0].passwordHash").doesNotExist()))
                 .get("items").get(0).get("id").asText();

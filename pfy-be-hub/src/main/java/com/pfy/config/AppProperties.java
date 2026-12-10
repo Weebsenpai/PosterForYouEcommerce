@@ -11,9 +11,16 @@ public record AppProperties(
         Cors cors,
         Seed seed,
         Admin admin,
-        BigDecimal shippingFlat,
+        Shipping shipping,
         int maxQuantityPerLine,
         RateLimit rateLimit) {
+
+    /** Delivery fee, waived when the items add up to at least {@code freeOver} (before any coupon). */
+    public record Shipping(BigDecimal fee, BigDecimal freeOver) {
+        public BigDecimal feeFor(BigDecimal subtotal) {
+            return subtotal.compareTo(freeOver) >= 0 ? BigDecimal.ZERO.setScale(2) : fee.setScale(2, java.math.RoundingMode.HALF_UP);
+        }
+    }
 
     public record Jwt(String secret, int ttlHours) {}
 

@@ -141,6 +141,26 @@
                   <button class="btn btn-secondary btn-sm" [disabled]="couponLoading() || !couponInput().trim()">{{ couponLoading() ? '...' : 'Apply' }}</button>
                 </form>
                 @if (couponError()) { <p class="text-xs text-red-600 mt-1.5">{{ couponError() }}</p> }
+                @if (offers().length > 0) {
+                  <div class="mt-3">
+                    <p class="text-[11px] font-semibold uppercase tracking-wide text-[#6B7280] mb-1.5">Offers for you</p>
+                    <ul class="space-y-2">
+                      @for (o of offers(); track o.code) {
+                        <li class="flex items-center justify-between gap-2 rounded-lg border border-dashed border-green-600/50 bg-green-50 px-3 py-2">
+                          <div class="min-w-0">
+                            <p class="text-xs font-bold tracking-wide text-green-800">{{ o.code }} <span class="font-medium">· {{ offerTitle(o) }}</span></p>
+                            <p class="text-[11px] text-[#6B7280]">
+                              @if (o.minOrder > 0) { On orders of ₹{{ o.minOrder }} or more. }
+                              @if (o.expiresAt) { Ends {{ o.expiresAt | date: 'd MMM' }}. }
+                            </p>
+                            @if (offerGap(o) > 0) { <p class="text-[11px] text-amber-700">Add ₹{{ offerGap(o).toFixed(0) }} more to use this</p> }
+                          </div>
+                          <button type="button" class="btn btn-secondary btn-sm flex-shrink-0" [disabled]="couponLoading() || offerGap(o) > 0" (click)="useOffer(o)">Apply</button>
+                        </li>
+                      }
+                    </ul>
+                  </div>
+                }
               }
             </div>
             <div class="border-t border-[#E5E5E0] pt-3 space-y-2">
@@ -148,7 +168,13 @@
               @if (coupon(); as c) {
                 <div class="flex justify-between text-xs text-green-700"><span>Discount</span><span>-₹{{ c.discount.toFixed(2) }}</span></div>
               }
-              <div class="flex justify-between text-xs text-[#6B7280]"><span>Shipping</span><span>₹{{ cart.shipping().toFixed(2) }}</span></div>
+              <div class="flex justify-between text-xs text-[#6B7280]">
+                <span>Delivery</span>
+                @if (cart.shipping() === 0) { <span class="text-green-700 font-medium">FREE</span> } @else { <span>₹{{ cart.shipping().toFixed(2) }}</span> }
+              </div>
+              @if (cart.freeShippingGap() > 0) {
+                <p class="text-[11px] text-[#6B7280]">Add ₹{{ cart.freeShippingGap().toFixed(2) }} more for free delivery (orders from ₹{{ cart.shippingRule().freeOver }})</p>
+              }
               <div class="flex justify-between font-bold text-sm pt-1 border-t border-[#E5E5E0]"><span>Total</span><span>₹{{ payable().toFixed(2) }}</span></div>
             </div>
           </div>

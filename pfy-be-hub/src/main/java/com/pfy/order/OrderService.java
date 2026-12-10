@@ -113,7 +113,7 @@ public class OrderService {
         }
 
         subtotal = subtotal.setScale(2, RoundingMode.HALF_UP);
-        BigDecimal shipping = props.shippingFlat().setScale(2, RoundingMode.HALF_UP);
+        BigDecimal shipping = props.shipping().feeFor(subtotal); // flat fee, free from the threshold up
         // Coupon: validated and counted inside this transaction, so a failure later rolls the use back too.
         BigDecimal discount = BigDecimal.ZERO.setScale(2);
         String couponCode = null;
