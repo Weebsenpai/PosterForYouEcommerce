@@ -1,0 +1,33 @@
+# Netlify settings for the Angular storefront. Netlify: Add new site -> Import from Git -> pick this repo,
+# Base directory = pfy-fe-hub (these values are then read from this file automatically).
+[build]
+  base    = "pfy-fe-hub"
+  command = "npm ci && npx ng build --configuration netlify"
+  publish = "dist/pfy-fe-hub/browser"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Live sitemap (poster pages) comes from the backend. Replace YOUR-API-HOST with your API address.
+[[redirects]]
+  from   = "/sitemap.xml"
+  to     = "https://YOUR-API-HOST/api/sitemap.xml"
+  status = 200
+  force  = true
+
+# Single-page app: every other route serves index.html.
+[[redirects]]
+  from   = "/*"
+  to     = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache"
