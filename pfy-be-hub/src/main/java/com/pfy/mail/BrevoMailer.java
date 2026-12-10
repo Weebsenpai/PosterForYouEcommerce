@@ -8,6 +8,7 @@ import java.util.regex.Pattern;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientResponseException;
 
 /**
  * Sends through Brevo's HTTP API (https://api.brevo.com/v3/smtp/email). Works from hosts that block SMTP ports
@@ -42,9 +43,15 @@ public class BrevoMailer implements Mailer {
 
     @Override
     public void send(String to, String subject, String body) {
-        http.post().uri("/v3/smtp/email").contentType(MediaType.APPLICATION_JSON).accept(MediaType.APPLICATION_JSON)
-                .body(Map.of("sender", sender, "to", List.of(Map.of("email", to)), "subject", subject,
-                        "textContent", body, "htmlContent", MailTemplates.html(subject, body)))
-                .retrieve().toBodilessEntity();
+        try {
+            http.post().uri("/v3/smtp/email").contentType(MediaType.APPLICATION_JSON).accept(MediaType.APPLICATION_JSON)
+                    .body(Map.of("sender", sender, "to", List.of(Map.of("email", to)), "subject", subject,
+                            "textContent", body, "htmlContent", MailTemplates.html(subject, body)))
+                    .retrieve().toBodilessEntity();
+        } catch (RestClientResponseException e) {
+            // Brevo says why in the body (bad key, unknown sender, blocked IP...): put it in the log line
+            String reason = e.getResponseBodyAsString();
+            throw new IllegalStateException("Brevo " + e.getStatusCode().value() + " " + (reason.isBlank() ? "(empty reply)" : reason.strip()), e);
+        }
     }
 }
