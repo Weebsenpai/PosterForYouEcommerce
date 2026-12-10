@@ -1,0 +1,30 @@
+# Backend + automatic HTTPS on one server (Oracle Cloud Always Free VM).
+# Run from this folder on the VM:   docker compose up -d --build
+# Needs: ../../pfy-be-hub/.env (secrets)  and  ./.env with API_DOMAIN=your-api-host (see deploy/oracle/.env.example)
+services:
+  backend:
+    build: ../../pfy-be-hub
+    env_file: ../../pfy-be-hub/.env
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      PFY_TRUST_PROXY: "true"          # Caddy sits in front and passes the real visitor IP
+    restart: unless-stopped
+    expose:
+      - "8080"
+
+  caddy:
+    image: caddy:2
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      API_DOMAIN: ${API_DOMAIN:?set API_DOMAIN in deploy/oracle/.env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data               # keeps the HTTPS certificate between restarts
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  caddy_data:

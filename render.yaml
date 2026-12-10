@@ -1,0 +1,42 @@
+# Render Blueprint for the backend (free web service built from pfy-be-hub/Dockerfile).
+# Render dashboard -> New -> Blueprint -> pick this repo. It reads this file and asks for the secret values below.
+# Every push to main that changes pfy-be-hub/ redeploys automatically.
+services:
+  - type: web
+    name: pfy-api
+    runtime: docker
+    plan: free
+    region: singapore                  # closest to India; keep near your Supabase region if you can
+    dockerfilePath: ./pfy-be-hub/Dockerfile
+    dockerContext: ./pfy-be-hub
+    healthCheckPath: /api/products
+    autoDeployTrigger: commit
+    buildFilter:
+      paths:
+        - pfy-be-hub/**
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: PFY_TRUST_PROXY           # Render's load balancer passes the real visitor IP
+        value: "true"
+      - key: JAVA_TOOL_OPTIONS         # free plan has 512 MB RAM: keep the JVM small
+        value: "-XX:MaxRAMPercentage=65 -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xss512k"
+      - key: PFY_JWT_SECRET            # random value created once by Render
+        generateValue: true
+      # Asked for when you create the Blueprint (never stored in git):
+      - key: PFY_DB_URL                # jdbc:postgresql://aws-0-REGION.pooler.supabase.com:5432/postgres?sslmode=require
+        sync: false
+      - key: PFY_DB_USER               # postgres.YOUR_PROJECT_REF
+        sync: false
+      - key: PFY_DB_PASSWORD
+        sync: false
+      - key: PFY_ADMIN_EMAIL
+        sync: false
+      - key: PFY_ADMIN_PASSWORD
+        sync: false
+      - key: PFY_CORS_ORIGINS          # https://your-site.netlify.app (no trailing slash)
+        sync: false
+      - key: PFY_FRONTEND_URL          # same Netlify address
+        sync: false
+      - key: PFY_API_URL               # https://pfy-api.onrender.com (this service's own address)
+        sync: false

@@ -259,6 +259,10 @@ Open **http://localhost:8080**. The `web` container (nginx) serves the app and f
 
 Change `PFY_CORS_ORIGINS` and `PFY_FRONTEND_URL` in `docker-compose.yml` to your real address when you deploy.
 
+### Free hosting with auto-deploy
+
+Frontend on Netlify, backend on Render (or an Oracle Cloud Always Free VM), database on Supabase: step-by-step in **[DEPLOYMENT.md](DEPLOYMENT.md)**.
+
 ---
 
 ## Before you go live: what to change
