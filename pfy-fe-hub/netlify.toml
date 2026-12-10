@@ -1,17 +1,15 @@
-# Netlify settings for the Angular storefront. Netlify: Add new site -> Import from Git -> pick this repo,
-# Base directory = pfy-fe-hub (these values are then read from this file automatically).
+# Netlify settings for the Angular storefront. In Netlify set Base directory = pfy-fe-hub; the values below are then read from this file.
 [build]
-  base    = "pfy-fe-hub"
   command = "npm ci && npx ng build --configuration netlify"
   publish = "dist/pfy-fe-hub/browser"
 
 [build.environment]
   NODE_VERSION = "22"
 
-# Live sitemap (poster pages) comes from the backend. Replace YOUR-API-HOST with your API address.
+# Live sitemap (poster pages) comes from the backend. Points at the Render backend; change it if the API moves.
 [[redirects]]
   from   = "/sitemap.xml"
-  to     = "https://YOUR-API-HOST/api/sitemap.xml"
+  to     = "https://pfy-api.onrender.com/api/sitemap.xml"
   status = 200
   force  = true
 
